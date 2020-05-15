@@ -1,13 +1,4 @@
-# Table of contents
-1. CRUD
-    1. [Insert](#insert)
-    2. [Read](#read)
-    3. [Update](#update)
-    4. [Delete](#delete)
-    5. [Upsert](#upsert)
-<br>
-
-####  `CRUD :: INSERT` <a name="insert"></a>
+####  `CRUD :: INSERT`
 <br>
 
 let's start with defining a document schema `Patient`:
