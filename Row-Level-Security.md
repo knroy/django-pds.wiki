@@ -36,12 +36,25 @@ We will get back to the explanation of requirements of these fields and use of t
 from django_pds.models import EntityDefaultPermissionSetting, UserRoleMap, UserReadableData
 ```
 
-`EntityDefaultPermissionSetting` document contains `EntityName` and all the row level security attributes `IdsAllowedToRead, IdsAllowedToWrite, ....`. 
+These pre-defined documents helps us to achieve `Row Level Security`. Why it's named `Row Level Security`? In a collection, we can imagine every single document as a Row. You can think of `Document Level Security` perhaps. 
 
-Here `EntityName` is the name of a Document. When one of the `CRUD` operations is requested, `EntityDefaultPermissionSetting` is being checked for permission related settings.
+How row level security is designed here in `django-pds`?
 
-So, let's insert a document for `EntityDefaultPermissionSetting` first, which will ensure the security permissions 
-of `Patient` document.
+**To enable `Row Level Security` on a document, following conditions must be met:**
+
+- The document should inherit (i.e document needs to be a subclass of) `BaseDocument` from `from django_pds.core.base import BaseDocument`
+- There should be a document in `EntityDefaultPermissionSettings` collection containing the document name as `EntityName`
+- There should be at least one document in `UserReadableDatas` collection specifying `Role` and `EntityName` which role from a particular document can read fields.
+- Last, every single user created on this system, their one or multiple roles should have entry on `UserRoleMaps` collection.
+
+
+***
+
+##### Example of Achieving Row Level Security for `Patient` document:
+
+***
+Let's insert `EntityDefaultPermissionSettings` for the patient document:
+
 
 ```json
 {
@@ -59,5 +72,3 @@ of `Patient` document.
 ```
 
 So, when a user tries to insert a `Patient` data, before everything else, security permission settings will be checked. You can see there is a string `owner` in `IdsAllowedToRead, IdsAllowedToWrite, IdsAllowedToDelete` fields. It's going to be converted into a user id after insertion happens. If a user is neither a `doctor` nor an `admin` won't be able to insert a `Patient` information. Because, we specified `RolesAllowedToWrite` is only `doctor` and `admin`.
-
-
