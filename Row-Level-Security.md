@@ -53,7 +53,8 @@ How row level security is designed here in `django-pds`?
 ##### Example of Achieving Row Level Security for `Patient` document:
 
 ***
-Let's insert `EntityDefaultPermissionSettings` for the patient document:
+
+i) insert permission settings document in `EntityDefaultPermissionSettings` collection for the `Patient` document:
 
 
 ```json
@@ -72,3 +73,65 @@ Let's insert `EntityDefaultPermissionSettings` for the patient document:
 ```
 
 So, when a user tries to insert a `Patient` data, before everything else, security permission settings will be checked. You can see there is a string `owner` in `IdsAllowedToRead, IdsAllowedToWrite, IdsAllowedToDelete` fields. It's going to be converted into a user id after insertion happens. If a user is neither a `doctor` nor an `admin` won't be able to insert a `Patient` information. Because, we specified `RolesAllowedToWrite` is only `doctor` and `admin`.
+
+ii) insert read permission settings document in `UserReadableDatas` collection for the `Patient` document:
+
+```json
+{
+    "_id" : "f38f49fd-2915-470f-85ce-8e217c7b8822", 
+    "EntityName" : "Patient", 
+    "Role" : "doctor", 
+    "UserReadableFields": ["ItemId", "name", "age", "contact"]
+}
+```
+```json
+{
+    "_id" : "157f4edb-2dfe-4200-85f0-202abf5c1dc8", 
+    "EntityName" : "Patient", 
+    "Role" : "patient", 
+    "UserReadableFields": ["ItemId", "name", "age", "contact"]
+}
+```
+```json
+{
+    "_id" : "d248cfb9-304f-4ccb-9475-f9ab038da3ba", 
+    "EntityName" : "Patient", 
+    "Role" : "user", 
+    "UserReadableFields": ["ItemId", "name", "contact"]
+}
+```
+```json
+{
+    "_id" : "e3e450fc-4cc1-429e-8837-7df7b1c4962", 
+    "EntityName" : "Patient", 
+    "Role" : "default", 
+    "UserReadableFields": ["ItemId", "name"]
+}
+```
+
+`UserReadableDatas` ensure maximum readable fields for a particular role. If every single roles can read all the same fields, just instead of any role, use `default`. Don't put any security attributes in `UserReadableFields`, API won't let you read security attributes unless you override the default `django_pds` lazy loaded settings from `django_pds.conf`
+
+Supposing `user_id` of the `doctor` or `admin` is : **`862bdaf0-6fa4-476e-be07-43ededfc222c`**. So, when a `doctor` or an `admin` inserts `Patient` data, it should be looking like this.
+
+```json
+{ 
+    "_id" : "2e9fa69f-7180-4ddc-b25e-17fedb9872ab", 
+    "CreatedBy" : "862bdaf0-6fa4-476e-be07-43ededfc222c", 
+    "CreateDate" : ISODate("2020-04-21T16:49:13.980+0000"), 
+    "Language" : "en-US", 
+    "LastUpdateDate" : ISODate("2020-04-21T16:59:42.283+0000"), 
+    "LastUpdateBy" : "862bdaf0-6fa4-476e-be07-43ededfc222c", 
+    "Tags" : [], 
+    "IdsAllowedToRead" : ["862bdaf0-6fa4-476e-be07-43ededfc222c"], 
+    "IdsAllowedToWrite" : [], 
+    "IdsAllowedToUpdate" : ["862bdaf0-6fa4-476e-be07-43ededfc222c"], 
+    "IdsAllowedToDelete" : ["862bdaf0-6fa4-476e-be07-43ededfc222c"], 
+    "RolesAllowedToRead" : [], 
+    "RolesAllowedToWrite" : [], 
+    "RolesAllowedToUpdate" : [], 
+    "RolesAllowedToDelete" : [], 
+    "name" : "John Doe", 
+    "age" : 30,
+    "contact" : "+15678082323"
+}
+```
