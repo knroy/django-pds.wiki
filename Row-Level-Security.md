@@ -193,7 +193,7 @@ request response:
 
 Let's see some different query responses:
 
-** Query - 1 **
+**Query - 1**
 
 ```json
 {
@@ -222,7 +222,7 @@ Response:
 }
 ```
 
-** Query - 2 **
+**Query - 2**
 
 ```json
 {
@@ -245,7 +245,7 @@ Response:
 }
 ```
 
-** Query - 3 **
+**Query - 3**
 
 ```json
 {
@@ -268,7 +268,7 @@ Response:
 
 **`__contains` is case sensitive**
 
-** Query - 3 **
+**Query - 4**
 
 ```json
 {
