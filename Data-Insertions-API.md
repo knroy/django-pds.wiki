@@ -92,7 +92,7 @@ So now and on, you don't have to create insert rest api for every single individ
 
 - `document_name`: Document name
 - `data`: Collection data
-- `force_insert`, default = False, When force_insert is True, data with same ItemId will be force to replace the exiting data with the same ItemId
+- `force_insert`, default = False, When force_insert is True, data with same ItemId will be forced to replace the exiting data with the same ItemId
 - `ignore_security`, default=False, when ignore_security is True, row level security checking will be disabled at the time of insertion. All the row level security fields will have an empty array 
 
 **Data insertion without row level security:**
