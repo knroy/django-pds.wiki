@@ -4,7 +4,7 @@ This tutorial introduces **`django_pds`** by means of example. We will walk thro
 
 We will be creating a simple CRUD REST API with `django_pds`
 
-### 1.1 Getting started
+### 1.1. Getting started
 
 Before we start, make sure you have installed a MongoDB instance on your machine and running.
 
@@ -14,18 +14,18 @@ If you haven't installed `django_pds`, install it
 pip install django_pds
 ```
 
-### 1.2 Defining our documents
+### 1.2. Defining our documents
 
 `django_pds` has two pre-defined documents, `SimpleBaseDocument` and `BaseDocument`. In the later sections, we will be discussing how to use both of them.
 
 As `django_pds` is built on top of `Django` and `MongoEngine`, we hope that you read their documentation as well.
 
-### 1.2.1 Reason of two different base document
+### 1.2.1. Reason of two different base document
 
 1. to be consistent with the use of generic `data_insert`, `data_update`, `data_delete` and `data_upsert` methods from `django_pds.core.pds.generic`
 2. while defining a document, you must have to inherit either from `SimpleBaseDocument` or from `BaseDocument` from `django_pds.core.base` to use `data_insert`, `data_update`, `data_delete` and `data_upsert` methods from `django_pds.core.pds.generic`
 
-### 1.2.2 BlogPost
+### 1.2.2. BlogPost
 
 let's define a document schema `BlogPost`:
 
@@ -49,7 +49,7 @@ class BlogPost(BaseDocument):
 
 `SimpleBaseDocument` contains only `ItemId` (an alias of `_id` of MongoDB index field) and doesn't contain [Row Level Security](https://github.com/knroy/django-pds/wiki/Row-Level-Security) fields and `BaseDocument` contains all the [Row Level Security](https://github.com/knroy/django-pds/wiki/Row-Level-Security) fields.
 
-### 2.1 Data Insertion with `BaseDocument`
+### 2.1. Data Insertion with `BaseDocument`
 
 to ensure the security, we need to insert permission settings to `EntityDefaultPermissionSettings`. 
 
@@ -69,7 +69,7 @@ to ensure the security, we need to insert permission settings to `EntityDefaultP
 }
 ```
 
-### 2.2 Generic Rest Insert API implementation:
+### 2.2. Generic Rest Insert API implementation:
 
 ```python
 from uuid import uuid4
@@ -114,14 +114,14 @@ class GenericRestInsert(BaseAPIView):
 
 So now and on, you don't have to create insert rest api for every single individual collection or document.
 
-### 2.2.1 `data_insert` method params
+### 2.2.1. `data_insert` method params
 
 - `document_name`: Document name
 - `data`: Collection data
 - `force_insert`, default = False, When force_insert is True, data with same ItemId will be forced to replace the exiting data with the same ItemId
 - `ignore_security`, default=False, when ignore_security is True, row level security checking will be disabled at the time of insertion. All the row level security fields will have an empty array 
 
-### 2.2.2 Data insertion without row level security
+### 2.2.2. Data insertion without row level security
 
 ```python
 ......
@@ -156,7 +156,7 @@ Now we'll think about how to read data from the collections by document. As it t
 1. Document Name, here we can use `BlogPost` or we can define a new Document Schema
 2. Fields, a list or tuple or a string equals to `__all__`
 
-### 3.1.1 `basic_data_read` example
+### 3.1.1. `basic_data_read` example
 
 `basic_data_read` method doesn't support Row Level Security. It's easiest but not recommended unless you check security manually before requesting for the data.
 
@@ -185,7 +185,7 @@ class BasicDataReadRestAPI(BaseAPIView):
 
 still now `basic_data_read` method doesn't have filters, but have plans to implement filters in the upcoming versions
 
-### 3.1.1.1 `basic_data_read` dynamic API
+### 3.1.1.1. `basic_data_read` dynamic API
     
 ```python
 from django_pds.core.rest.views import BaseAPIView
@@ -218,3 +218,12 @@ class BasicDataReadRestAPI(BaseAPIView):
         except BaseException as e:
             return Response(error_response(str(e)), status=status.HTTP_400_BAD_REQUEST)
 ```
+
+### 3.2. `read_data` method
+
+to develop a [row level secured](https://github.com/knroy/django-pds/wiki/Row-Level-Security) read endpoint, you have to use `read_data` method from `django_pds.core.pds.generic` module
+
+###  3.2.1. Generic Read EndPoint Implementation
+
+as we defined [`BlogPost`](#122-blogpost) document earlier, and inserted [row level security permission](#21-data-insertion-with-basedocument) where we allowed users with roles `"admin", "author", "anonymous", "editor", "user"` can read the document, as a result, a `BlogPost` document can be read by a user who has one of these roles.
+
