@@ -43,13 +43,13 @@ class BlogPost(BaseDocument):
     FeaturedImageUrl = StringField(required=False, default=None)
 ```
 
-### 1.3 Insert Rest API
+# 2. Insert Rest API
 
 `django-pds` has two pre-defined document schema. `SimpleBaseDocument` and `BaseDocument`
 
 `SimpleBaseDocument` contains only `ItemId` (an alias of `_id` of MongoDB index field) and doesn't contain [Row Level Security](https://github.com/knroy/django-pds/wiki/Row-Level-Security) fields and `BaseDocument` contains all the [Row Level Security](https://github.com/knroy/django-pds/wiki/Row-Level-Security) fields.
 
-### 1.3.1 Data Insertion with `BaseDocument`
+### 2.1 Data Insertion with `BaseDocument`
 
 to ensure the security, we need to insert permission settings to `EntityDefaultPermissionSettings`. 
 
@@ -69,7 +69,7 @@ to ensure the security, we need to insert permission settings to `EntityDefaultP
 }
 ```
 
-### 1.3.2 Generic Rest Insert API implementation:
+### 2.2 Generic Rest Insert API implementation:
 
 ```python
 from uuid import uuid4
@@ -114,14 +114,14 @@ class GenericRestInsert(BaseAPIView):
 
 So now and on, you don't have to create insert rest api for every single individual collection or document.
 
-### 1.3.3 `data_insert` method params
+### 2.2.1 `data_insert` method params
 
 - `document_name`: Document name
 - `data`: Collection data
 - `force_insert`, default = False, When force_insert is True, data with same ItemId will be forced to replace the exiting data with the same ItemId
 - `ignore_security`, default=False, when ignore_security is True, row level security checking will be disabled at the time of insertion. All the row level security fields will have an empty array 
 
-### 1.3.4 Data insertion without row level security
+### 2.2.2 Data insertion without row level security
 
 ```python
 ......
@@ -143,3 +143,78 @@ class GenericRestInsert(BaseAPIView):
 
 **Data insertion without row level security isn't recommended but if you want to control security checking manually, you may set `ignore_security` to True** 
 
+# 3. Read Rest API
+
+there are two different methods bundled in `django_pds` in `django_pds.core.pds.generic` module.
+1. `basic_data_read`
+2. `data_read`
+
+### 3.1. Basic Data Read Rest API
+
+Now we'll think about how to read data from the collections by document. As it turns out, `basic_read_data` method is a simple helper method for your generic read rest api where security isn't a concern. To start with `basic_read_data` method, we just need two things
+
+1. Document Name, here we can use `BlogPost` or we can define a new Document Schema
+2. Fields, a list or tuple or a string equals to `__all__`
+
+### 3.1.1 `basic_data_read` example
+
+`basic_data_read` method doesn't support Row Level Security. It's easiest but not recommended unless you check security manually before requesting for the data.
+
+```python
+from django_pds.core.rest.views import BaseAPIView
+from django_pds.core.pds.generic import basic_data_read
+from django_pds.core.rest.response import error_response
+
+from rest_framework.response import Response
+from rest_framework import status
+
+class BasicDataReadRestAPI(BaseAPIView):
+
+    def get(self, request):
+        try:
+            document_name = 'BlogPost'
+            fields = ('ItemId', 'Title', 'Categories', 'Views', 'Likes', 'FeaturedImageUrl')
+            error, data_or_exception = basic_data_read(document_name, fields=fields)
+            return Response(data_or_exception, status=status.HTTP_200_OK if not error else status.HTTP_400_BAD_REQUEST)
+
+        except BaseException as e:
+            return Response(error_response(str(e)), status=status.HTTP_400_BAD_REQUEST)
+```
+
+`django_pds` has a generic document serializer so that you don't have to be worried about json data response. you can select fields without creating multiple document serializer.
+
+still now `basic_data_read` method doesn't have filters, but have plans to implement filters in the upcoming versions
+
+### 3.1.1.1 `basic_data_read` dynamic API
+    
+```python
+from django_pds.core.rest.views import BaseAPIView
+from django_pds.core.rest.decorators import required
+from django_pds.core.pds.generic import basic_data_read
+from django_pds.core.rest.response import error_response
+
+from rest_framework.response import Response
+from rest_framework import status
+
+
+class BasicDataReadRestAPI(BaseAPIView):
+
+    required("document_name", "fields")
+    def post(self, request):
+
+        try:
+
+            document_name = request.data['document_name']
+            fields = request.data['fields']
+            page_size = request.data.get('pageSize', 10)  # optional params
+            page_number = request.data.get('pageNumber', 1)  # optional params
+            order_by = request.data.get('order_by', [])  # optional params
+            error, data_or_exception = basic_data_read(document_name, fields=fields, 
+                                                       page_size=page_size, page_num=page_number, 
+                                                       order_by=order_by)
+            return Response(data_or_exception, 
+                            status=status.HTTP_200_OK if not error else status.HTTP_400_BAD_REQUEST)
+
+        except BaseException as e:
+            return Response(error_response(str(e)), status=status.HTTP_400_BAD_REQUEST)
+```
